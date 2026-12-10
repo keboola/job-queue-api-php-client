@@ -81,12 +81,12 @@ spec:
               cpu: "250m"
               memory: "256Mi"
           ports:
-            - containerPort: 80
+            - containerPort: 8080
           command:
             - "/bin/sh"
           args:
             - "-c"
-            - 'php bin/console doctrine:migrations:migrate --no-interaction && apache2-foreground'
+            - 'php bin/console doctrine:migrations:migrate --no-interaction && exec rr serve -o http.pool.num_workers=2'
           env:
             - name: storage_api_url
               valueFrom:
@@ -123,7 +123,7 @@ spec:
           readinessProbe:
             httpGet:
               path: /health-check
-              port: 80
+              port: 8080
               httpHeaders:
                 - name: Host
                   value: KubernetesReadinessProbe
@@ -133,7 +133,7 @@ spec:
             failureThreshold: 3
           livenessProbe:
             httpGet:
-              port: 80
+              port: 8080
               path: /health-check
               httpHeaders:
                 - name: Host
@@ -241,7 +241,7 @@ spec:
     app: dev-job-queue-internal-api
   ports:
     - port: 92
-      targetPort: 80
+      targetPort: 8080
       protocol: TCP
       name: http
 ---
