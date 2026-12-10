@@ -172,7 +172,12 @@ spec:
               cpu: "250m"
               memory: "256Mi"
           ports:
-            - containerPort: 80
+            - containerPort: 8080
+          args:
+            - rr
+            - serve
+            - -o
+            - http.pool.num_workers=2
           env:
             - name: STORAGE_API_URL
               valueFrom:
@@ -210,7 +215,7 @@ spec:
           readinessProbe:
             httpGet:
               path: /health-check
-              port: 80
+              port: 8080
               httpHeaders:
                 - name: Host
                   value: KubernetesReadinessProbe
@@ -220,7 +225,7 @@ spec:
             failureThreshold: 3
           livenessProbe:
             httpGet:
-              port: 80
+              port: 8080
               path: /health-check
               httpHeaders:
                 - name: Host
@@ -256,7 +261,7 @@ spec:
     app: dev-job-queue-api
   ports:
     - port: 94
-      targetPort: 80
+      targetPort: 8080
       protocol: TCP
       name: http
 ---
