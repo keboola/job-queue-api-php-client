@@ -14,6 +14,8 @@ class ListJobsOptions
     private array $branchIds;
     private array $tokenIds;
     private array $tokenDescriptions;
+    /** Person ids of the job creators (AuthZ 2.5, DMD-3524). */
+    private array $creatorPersonIds;
     private array $components;
     private array $configIds;
     private array $configRowIds;
@@ -51,6 +53,7 @@ class ListJobsOptions
             'branchIds' => 'branchId',
             'tokenIds' => 'tokenId',
             'tokenDescriptions' => 'tokenDescription',
+            'creatorPersonIds' => 'creatorPersonId',
             'components' => 'component',
             'configIds' => 'configId',
             'configRowIds' => 'configRowIds',
@@ -172,6 +175,17 @@ class ListJobsOptions
     public function setTokenDescriptions(array $values): self
     {
         $this->tokenDescriptions = $values;
+        return $this;
+    }
+
+    public function getCreatorPersonIds(): array
+    {
+        return $this->creatorPersonIds;
+    }
+
+    public function setCreatorPersonIds(array $values): self
+    {
+        $this->creatorPersonIds = $values;
         return $this;
     }
 
