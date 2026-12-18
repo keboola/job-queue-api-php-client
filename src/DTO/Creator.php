@@ -5,29 +5,28 @@ declare(strict_types=1);
 namespace Keboola\JobQueueClient\DTO;
 
 /**
- * The credential a job was created with (AuthZ 2.5, DMD-3524): a `session` or a `pat` with the
- * person behind it, or a Storage `token` (token id, no person).
+ * The actor that created a job (AuthZ 2.5, DMD-3524), in the shape of the Connection actor: a `session`
+ * or `pat` (named by the person's e-mail, `adminId` is the person) or a Storage `token` (named by its
+ * description, `adminId` is set for a master token).
  */
 readonly class Creator
 {
     private function __construct(
         /** @var string "session"|"pat"|"token" */
-        public string $kind,
+        public string $type,
         public string $id,
-        public ?string $patName,
-        public ?CreatorPerson $person,
+        public string $name,
+        public ?int $adminId,
     ) {
     }
 
     public static function fromResponseData(array $response): self
     {
         return new self(
-            kind: $response['kind'],
+            type: $response['type'],
             id: $response['id'],
-            patName: $response['patName'] ?? null,
-            person: isset($response['person']) && is_array($response['person'])
-                ? CreatorPerson::fromResponseData($response['person'])
-                : null,
+            name: $response['name'],
+            adminId: isset($response['adminId']) ? (int) $response['adminId'] : null,
         );
     }
 }

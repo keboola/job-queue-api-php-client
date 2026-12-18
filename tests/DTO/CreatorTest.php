@@ -9,30 +9,33 @@ use PHPUnit\Framework\TestCase;
 
 class CreatorTest extends TestCase
 {
-    public function testCreatorWithPerson(): void
+    public function testPersonCreator(): void
     {
         $creator = Creator::fromResponseData([
-            'kind' => 'pat',
+            'type' => 'pat',
             'id' => 'pat-1',
-            'patName' => 'ci-deploy',
-            'person' => ['id' => '124', 'name' => 'John Doe', 'email' => 'john.doe@keboola.com'],
+            'name' => 'john.doe@keboola.com',
+            'adminId' => '124',
         ]);
 
-        self::assertSame('pat', $creator->kind);
-        self::assertSame('ci-deploy', $creator->patName);
-        self::assertNotNull($creator->person);
-        self::assertSame(124, $creator->person->id);
-        self::assertSame('john.doe@keboola.com', $creator->person->email);
+        self::assertSame('pat', $creator->type);
+        self::assertSame('pat-1', $creator->id);
+        self::assertSame('john.doe@keboola.com', $creator->name);
+        self::assertSame(124, $creator->adminId);
     }
 
-    public function testStorageTokenCreatorHasNoPerson(): void
+    public function testTokenCreatorWithoutAdmin(): void
     {
-        $creator = Creator::fromResponseData(['kind' => 'token', 'id' => '4321', 'patName' => null]);
+        $creator = Creator::fromResponseData([
+            'type' => 'token',
+            'id' => '4321',
+            'name' => 'My token',
+            'adminId' => null,
+        ]);
 
-        self::assertSame('token', $creator->kind);
+        self::assertSame('token', $creator->type);
         self::assertSame('4321', $creator->id);
-        self::assertNull($creator->person);
-
-        self::assertNull(Creator::fromResponseData(['kind' => 'token', 'id' => '4321', 'person' => null])->person);
+        self::assertSame('My token', $creator->name);
+        self::assertNull($creator->adminId);
     }
 }
