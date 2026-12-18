@@ -16,7 +16,7 @@ final readonly class Job implements ResponseModelInterface
         public string $parentRunId,
         public Project $project,
         public Token $token,
-        /** The credential of the person who created the job; null for legacy Storage tokens. */
+        /** The credential the job was created with; null for jobs created before the field existed. */
         public ?Creator $creator,
         /** @var string JobStatuses::* */
         public string $status,

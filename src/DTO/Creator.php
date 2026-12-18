@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Keboola\JobQueueClient\DTO;
 
 /**
- * The credential of the person who created the job (AuthZ 2.5, DMD-3524): for a bearer caller
- * the `callingCredential` block of Connection's tokens/verify response.
+ * The credential a job was created with (AuthZ 2.5, DMD-3524): a `session` or a `pat` with the
+ * person behind it, or a Storage `token` (token id, no person).
  */
 readonly class Creator
 {
@@ -15,7 +15,7 @@ readonly class Creator
         public string $kind,
         public string $id,
         public ?string $patName,
-        public CreatorPerson $person,
+        public ?CreatorPerson $person,
     ) {
     }
 
@@ -25,7 +25,9 @@ readonly class Creator
             kind: $response['kind'],
             id: $response['id'],
             patName: $response['patName'] ?? null,
-            person: CreatorPerson::fromResponseData($response['person']),
+            person: isset($response['person']) && is_array($response['person'])
+                ? CreatorPerson::fromResponseData($response['person'])
+                : null,
         );
     }
 }
