@@ -16,6 +16,8 @@ final readonly class Job implements ResponseModelInterface
         public string $parentRunId,
         public Project $project,
         public Token $token,
+        /** The credential the job was created with; null for jobs created before the field existed. */
+        public ?Creator $creator,
         /** @var string JobStatuses::* */
         public string $status,
         /** @var string "processing"|"terminating" */
@@ -66,6 +68,9 @@ final readonly class Job implements ResponseModelInterface
             parentRunId: $data['parentRunId'],
             project: Project::fromResponseData($data['project']),
             token: Token::fromResponseData($data['token']),
+            creator: isset($data['creator']) && is_array($data['creator'])
+                ? Creator::fromResponseData($data['creator'])
+                : null,
             status: $data['status'],
             desiredStatus: $data['desiredStatus'],
             mode: $data['mode'],
