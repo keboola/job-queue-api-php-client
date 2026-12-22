@@ -50,6 +50,7 @@ class JobQueueClientTest extends TestCase
     public function testCreateClientEmptyToken(): void
     {
         $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Storage API token must be a non-empty string.');
         // @phpstan-ignore argument.type
         new JobQueueClient('http://example.com/', '');
     }
