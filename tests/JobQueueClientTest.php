@@ -13,6 +13,7 @@ use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use InvalidArgumentException;
+use Keboola\ApiClientBase\Auth\BearerTokenAuthenticator;
 use Keboola\JobQueueClient\Exception\JobQueueClientException;
 use Keboola\JobQueueClient\JobData;
 use Keboola\JobQueueClient\JobQueueClient;
@@ -51,6 +52,27 @@ class JobQueueClientTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         // @phpstan-ignore argument.type
         new JobQueueClient('http://example.com/', '');
+    }
+
+    public function testAuthenticatorReplacesStorageTokenHeader(): void
+    {
+        $requestHistory = [];
+        $mock = new MockHandler([new Response(200, [], '{"jobs": {"durationSum": 1}}')]);
+        $stack = HandlerStack::create(Middleware::history($requestHistory)($mock));
+
+        $client = new JobQueueClient(
+            'http://example.com/',
+            new BearerTokenAuthenticator('testBearer', '123'),
+            requestHandler: $stack,
+        );
+        $client->getJobsDurationSum();
+
+        self::assertCount(1, $requestHistory);
+        /** @var Request $request */
+        $request = $requestHistory[0]['request'];
+        self::assertSame('Bearer testBearer', $request->getHeaderLine('Authorization'));
+        self::assertSame('123', $request->getHeaderLine('X-KBC-ProjectId'));
+        self::assertFalse($request->hasHeader('X-StorageApi-Token'));
     }
 
     public function testCreateClientEmptyUrl(): void

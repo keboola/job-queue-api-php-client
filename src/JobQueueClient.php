@@ -10,6 +10,7 @@ use GuzzleHttp\Psr7\Request;
 use JsonException;
 use Keboola\ApiClientBase\ApiClient;
 use Keboola\ApiClientBase\ApiClientOptions;
+use Keboola\ApiClientBase\Auth\RequestAuthenticatorInterface;
 use Keboola\ApiClientBase\Auth\StorageApiTokenAuthenticator;
 use Keboola\ApiClientBase\Json;
 use Keboola\JobQueueClient\DTO\Job;
@@ -29,12 +30,13 @@ class JobQueueClient
 
     /**
      * @param non-empty-string $publicApiUrl
-     * @param non-empty-string $storageToken
+     * @param non-empty-string|RequestAuthenticatorInterface $storageToken Storage API token, sent as
+     *     `X-StorageApi-Token`, or an authenticator such as `BearerTokenAuthenticator`
      * @param int<0, max> $backoffMaxTries
      */
     public function __construct(
         string $publicApiUrl,
-        #[SensitiveParameter] string $storageToken,
+        #[SensitiveParameter] string|RequestAuthenticatorInterface $storageToken,
         ?LoggerInterface $logger = null,
         int $backoffMaxTries = self::DEFAULT_BACKOFF_MAX_TRIES,
         int $connectTimeout = ApiClientOptions::DEFAULT_CONNECT_TIMEOUT,
@@ -43,11 +45,17 @@ class JobQueueClient
         null|Closure|HandlerStack $requestHandler = null,
     ) {
         Assert::stringNotEmpty($publicApiUrl, 'Public API URL must be a non-empty string.');
-        Assert::stringNotEmpty($storageToken, 'Storage API token must be a non-empty string.');
+        if (is_string($storageToken)) {
+            Assert::stringNotEmpty($storageToken, 'Storage API token must be a non-empty string.');
+        }
+
+        $authenticator = $storageToken instanceof RequestAuthenticatorInterface
+            ? $storageToken
+            : new StorageApiTokenAuthenticator($storageToken);
 
         $this->apiClient = new ApiClient(
             $publicApiUrl,
-            new StorageApiTokenAuthenticator($storageToken),
+            $authenticator,
             new ApiClientOptions(
                 userAgent: $userAgent ?? self::DEFAULT_USER_AGENT,
                 backoffMaxTries: $backoffMaxTries,
