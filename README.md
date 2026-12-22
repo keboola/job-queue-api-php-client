@@ -24,6 +24,8 @@ $job = $client->createJob(new JobData(
 echo $job->id;
 ```
 
+The client also accepts an authenticator from `keboola/php-api-client-base` in place of the Storage token, e.g. `new BearerTokenAuthenticator($token, $projectId)`, which sends `Authorization: Bearer` and `X-KBC-ProjectId`.
+
 ## Development
 - Create a service principal to download the required images and login:
 
